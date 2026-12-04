@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eip-adapter.local/schemas/v1/portal_input.schema.json",
+  "title": "PortalInputRow",
+  "description": "Hợp đồng đầu vào của Student Portal: MỘT DÒNG CSV sau khi parse (csv.DictReader), nên mọi giá trị là chuỗi. Header: student_id,full_name,course_code,credit_hours,term,phone.",
+  "type": "object",
+  "properties": {
+    "student_id": { "type": "string", "minLength": 1 },
+    "full_name": { "type": "string" },
+    "course_code": { "type": "string", "minLength": 1 },
+    "credit_hours": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+    "term": { "type": "string", "pattern": "^[0-9]{4}/[0-9]$", "description": "Dạng YYYY/K, Normalizer đổi thành YYYY.K." },
+    "phone": { "type": "string", "pattern": "^[0-9+ ]{8,15}$" }
+  },
+  "required": ["student_id", "course_code", "credit_hours", "term"],
+  "additionalProperties": true
+}

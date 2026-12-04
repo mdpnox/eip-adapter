@@ -1,0 +1,16 @@
+<DangKyHocPhan>
+  <SinhVien>
+    <MaSinhVien>SV002</MaSinhVien>
+    <TenSinhVien>Tran Thi Binh</TenSinhVien>
+    <Lop>KHMT-K67</Lop>
+    <DiaChi>Ha Noi</DiaChi>
+  </SinhVien>
+  <HocPhan>
+    <MaHocPhan>IT3020</MaHocPhan>
+    <SoTinChi>4</SoTinChi>
+  </HocPhan>
+  <KyHoc>
+    <NamHoc>2025-2026</NamHoc>
+    <Ky>1</Ky>
+  </KyHoc>
+</DangKyHocPhan>

@@ -1,0 +1,16 @@
+﻿Canonical,Kiểu,Nguồn gốc,Academic,Registrar,Portal,Gửi Finance,Quy tắc,Ghi chú Finance
+messageId,string (uuid),Normalizer sinh,,,,Có,T6: Normalizer sinh uuid4,Giữ lại để Finance đối soát
+source,enum,Normalizer sinh,,,,Không,T5: gán theo kết quả của Router,Thông tin nội bộ của adapter
+studentId,string,Từ nguồn,maSV,SinhVien/MaSinhVien,student_id,Có,T1,Khóa định danh sinh viên
+courseId,string,Từ nguồn,maHP,HocPhan/MaHocPhan,course_code,Có,T1,Khóa định danh học phần
+credits,integer,Từ nguồn,soTC,HocPhan/SoTinChi,credit_hours,Có,T2,Cơ sở tính học phí
+semester,string YYYY.K,Từ nguồn,hocKy,KyHoc/NamHoc + KyHoc/Ky,term,Có,T4,Kỳ phát sinh học phí
+studentName,string,Từ nguồn,hoTen,SinhVien/TenSinhVien,full_name,Không,T1,"Finance đối soát bằng studentId, không cần tên"
+email,string,Từ nguồn,email,,,Không,T1,"Dữ liệu cá nhân, không cần cho tính học phí"
+phone,string,Từ nguồn,,,phone,Không,T1,"Dữ liệu cá nhân, không cần cho tính học phí"
+address,string,Từ nguồn,,SinhVien/DiaChi,,Không,T1,"Dữ liệu cá nhân, không cần cho tính học phí"
+className,string,Từ nguồn,,SinhVien/Lop,,Không,T1,Không liên quan học phí
+grade,number,Từ nguồn,diemQT,,,Không,T3,Không liên quan học phí
+unitPrice,number,Enricher điền,,,,Có,Enricher tra theo courseId,Đơn giá 1 tín chỉ
+currency,string ISO 4217,Enricher điền,,,,Có,Enricher lấy từ nguồn giá,Đơn vị tiền tệ
+tuitionAmount,number,Enricher điền,,,,Có,T7: credits × unitPrice,Số tiền Finance cần ghi nhận

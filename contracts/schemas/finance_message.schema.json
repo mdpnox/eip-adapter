@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eip-adapter.local/schemas/v1/finance_message.schema.json",
+  "title": "FinanceMessage",
+  "description": "Giai đoạn 4: thông điệp gửi sang Finance (đầu ra Content Filter, TV3). Chỉ chứa trường Finance cần; mọi trường khác bị cấm (additionalProperties = false).",
+  "type": "object",
+  "properties": {
+    "messageId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "Giữ nguyên messageId từ canonical để Finance đối soát."
+    },
+    "studentId": { "type": "string", "minLength": 1, "maxLength": 20 },
+    "courseId": { "type": "string", "minLength": 1, "maxLength": 20 },
+    "credits": { "type": "integer", "minimum": 1 },
+    "semester": { "type": "string", "pattern": "^[0-9]{4}\\.[0-9]$" },
+    "unitPrice": { "type": "number", "exclusiveMinimum": 0, "description": "Đơn giá 1 tín chỉ." },
+    "tuitionAmount": { "type": "number", "minimum": 0, "description": "Học phí = credits x unitPrice." },
+    "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "default": "VND" }
+  },
+  "required": ["messageId", "studentId", "courseId", "credits", "semester", "unitPrice", "tuitionAmount", "currency"],
+  "additionalProperties": false
+}

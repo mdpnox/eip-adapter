@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "note": "Nguồn sự thật duy nhất của bảng mapping. Sửa file này rồi chạy: python tools/generate_mapping.py",
+  "rows": [
+    {
+      "canonical": "messageId",
+      "type": "string (uuid)",
+      "origin": "generated",
+      "academic": null,
+      "registrar": null,
+      "portal": null,
+      "finance": true,
+      "rule": "T6: Normalizer sinh uuid4",
+      "financeNote": "Giữ lại để Finance đối soát"
+    },
+    {
+      "canonical": "source",
+      "type": "enum",
+      "origin": "generated",
+      "academic": null,
+      "registrar": null,
+      "portal": null,
+      "finance": false,
+      "rule": "T5: gán theo kết quả của Router",
+      "financeNote": "Thông tin nội bộ của adapter"
+    },
+    {
+      "canonical": "studentId",
+      "type": "string",
+      "origin": "source",
+      "academic": "maSV",
+      "registrar": "SinhVien/MaSinhVien",
+      "portal": "student_id",
+      "finance": true,
+      "rule": "T1",
+      "financeNote": "Khóa định danh sinh viên"
+    },
+    {
+      "canonical": "courseId",
+      "type": "string",
+      "origin": "source",
+      "academic": "maHP",
+      "registrar": "HocPhan/MaHocPhan",
+      "portal": "course_code",
+      "finance": true,
+      "rule": "T1",
+      "financeNote": "Khóa định danh học phần"
+    },
+    {
+      "canonical": "credits",
+      "type": "integer",
+      "origin": "source",
+      "academic": "soTC",
+      "registrar": "HocPhan/SoTinChi",
+      "portal": "credit_hours",
+      "finance": true,
+      "rule": "T2",
+      "financeNote": "Cơ sở tính học phí"
+    },
+    {
+      "canonical": "semester",
+      "type": "string YYYY.K",
+      "origin": "source",
+      "academic": "hocKy",
+      "registrar": "KyHoc/NamHoc + KyHoc/Ky",
+      "portal": "term",
+      "finance": true,
+      "rule": "T4",
+      "financeNote": "Kỳ phát sinh học phí"
+    },
+    {
+      "canonical": "studentName",
+      "type": "string",
+      "origin": "source",
+      "academic": "hoTen",
+      "registrar": "SinhVien/TenSinhVien",
+      "portal": "full_name",
+      "finance": false,
+      "rule": "T1",
+      "financeNote": "Finance đối soát bằng studentId, không cần tên"
+    },
+    {
+      "canonical": "email",
+      "type": "string",
+      "origin": "source",
+      "academic": "email",
+      "registrar": null,
+      "portal": null,
+      "finance": false,
+      "rule": "T1",
+      "financeNote": "Dữ liệu cá nhân, không cần cho tính học phí"
+    },
+    {
+      "canonical": "phone",
+      "type": "string",
+      "origin": "source",
+      "academic": null,
+      "registrar": null,
+      "portal": "phone",
+      "finance": false,
+      "rule": "T1",
+      "financeNote": "Dữ liệu cá nhân, không cần cho tính học phí"
+    },
+    {
+      "canonical": "address",
+      "type": "string",
+      "origin": "source",
+      "academic": null,
+      "registrar": "SinhVien/DiaChi",
+      "portal": null,
+      "finance": false,
+      "rule": "T1",
+      "financeNote": "Dữ liệu cá nhân, không cần cho tính học phí"
+    },
+    {
+      "canonical": "className",
+      "type": "string",
+      "origin": "source",
+      "academic": null,
+      "registrar": "SinhVien/Lop",
+      "portal": null,
+      "finance": false,
+      "rule": "T1",
+      "financeNote": "Không liên quan học phí"
+    },
+    {
+      "canonical": "grade",
+      "type": "number",
+      "origin": "source",
+      "academic": "diemQT",
+      "registrar": null,
+      "portal": null,
+      "finance": false,
+      "rule": "T3",
+      "financeNote": "Không liên quan học phí"
+    },
+    {
+      "canonical": "unitPrice",
+      "type": "number",
+      "origin": "enricher",
+      "academic": null,
+      "registrar": null,
+      "portal": null,
+      "finance": true,
+      "rule": "Enricher tra theo courseId",
+      "financeNote": "Đơn giá 1 tín chỉ"
+    },
+    {
+      "canonical": "currency",
+      "type": "string ISO 4217",
+      "origin": "enricher",
+      "academic": null,
+      "registrar": null,
+      "portal": null,
+      "finance": true,
+      "rule": "Enricher lấy từ nguồn giá",
+      "financeNote": "Đơn vị tiền tệ"
+    },
+    {
+      "canonical": "tuitionAmount",
+      "type": "number",
+      "origin": "enricher",
+      "academic": null,
+      "registrar": null,
+      "portal": null,
+      "finance": true,
+      "rule": "T7: credits × unitPrice",
+      "financeNote": "Số tiền Finance cần ghi nhận"
+    }
+  ]
+}

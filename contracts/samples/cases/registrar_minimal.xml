@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DangKyHocPhan>
+  <SinhVien>
+    <MaSinhVien>SV004</MaSinhVien>
+  </SinhVien>
+  <HocPhan>
+    <MaHocPhan>IT4010</MaHocPhan>
+    <SoTinChi>3</SoTinChi>
+  </HocPhan>
+  <KyHoc>
+    <NamHoc>2025-2026</NamHoc>
+    <Ky>2</Ky>
+  </KyHoc>
+</DangKyHocPhan>

@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eip-adapter.local/schemas/v1/canonical_enrollment.schema.json",
+  "title": "CanonicalEnrollment",
+  "description": "Canonical Data Model v1: thông điệp đăng ký học phần, định dạng chung sau Normalizer. Gốc schema = giai đoạn Canonical (khoan dung, để Validator phát hiện lỗi). Các giai đoạn chặt hơn nằm trong $defs: Validated (sau Validator) và Enriched (sau Content Enricher). Dùng contracts/schema_utils.py để chọn giai đoạn.",
+  "$ref": "#/$defs/Canonical",
+  "$defs": {
+    "Uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "Canonical": {
+      "title": "Giai đoạn 1 - Canonical (đầu ra Normalizer, TV1)",
+      "description": "Chỉ messageId và source là bắt buộc. Các trường nghiệp vụ được phép null và chưa bị giới hạn độ dài/khoảng giá trị, vì Normalizer chỉ dịch còn việc kiểm tra thuộc về Validator.",
+      "type": "object",
+      "properties": {
+        "messageId": {
+          "$ref": "#/$defs/Uuid",
+          "description": "Định danh thông điệp (Correlation Identifier), Normalizer sinh bằng uuid4."
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "ACADEMIC",
+            "REGISTRAR",
+            "PORTAL"
+          ],
+          "description": "Hệ thống nguồn của thông điệp."
+        },
+        "studentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "examples": [
+            "SV001"
+          ],
+          "description": "Mã sinh viên. BẮT BUỘC ở giai đoạn Validated."
+        },
+        "courseId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "examples": [
+            "IT4010"
+          ],
+          "description": "Mã học phần, khóa để tra đơn giá. BẮT BUỘC ở giai đoạn Validated."
+        },
+        "credits": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "examples": [
+            3
+          ],
+          "description": "Số tín chỉ. BẮT BUỘC và >= 1 ở giai đoạn Validated. Giá trị không đọc được (vd. 'abc') được Normalizer đặt null."
+        },
+        "semester": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "2025.1"
+          ],
+          "description": "Học kỳ, dạng chuẩn YYYY.K. BẮT BUỘC và đúng dạng ở giai đoạn Validated."
+        },
+        "studentName": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Họ tên sinh viên (không gửi Finance)."
+        },
+        "email": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "email",
+          "description": "Email (không gửi Finance)."
+        },
+        "phone": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Số điện thoại (không gửi Finance)."
+        },
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Địa chỉ (không gửi Finance)."
+        },
+        "className": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Lớp sinh hoạt (không gửi Finance)."
+        },
+        "grade": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Điểm quá trình (thường thang 10), không gửi Finance."
+        },
+        "unitPrice": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Đơn giá 1 tín chỉ, do Enricher điền."
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z]{3}$",
+          "examples": [
+            "VND"
+          ],
+          "description": "Mã tiền tệ ISO 4217, do Enricher điền."
+        },
+        "tuitionAmount": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Học phí = credits x unitPrice, do Enricher điền."
+        }
+      },
+      "required": [
+        "messageId",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "Validated": {
+      "title": "Giai đoạn 2 - Validated (sau Validator, TV3)",
+      "description": "Bốn trường nghiệp vụ bắt buộc phải có và đúng dạng.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Canonical"
+        },
+        {
+          "required": [
+            "studentId",
+            "courseId",
+            "credits",
+            "semester"
+          ],
+          "properties": {
+            "studentId": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "courseId": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "credits": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "semester": {
+              "type": "string",
+              "pattern": "^[0-9]{4}\\.[0-9]$"
+            }
+          }
+        }
+      ]
+    },
+    "Enriched": {
+      "title": "Giai đoạn 3 - Enriched (sau Content Enricher, TV2)",
+      "description": "Đã có đơn giá, tiền tệ và học phí. Quy tắc tuitionAmount = credits x unitPrice không biểu diễn được bằng JSON Schema, xem docs/canonical_model.md.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Validated"
+        },
+        {
+          "required": [
+            "unitPrice",
+            "currency",
+            "tuitionAmount"
+          ],
+          "properties": {
+            "unitPrice": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "currency": {
+              "type": "string"
+            },
+            "tuitionAmount": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}

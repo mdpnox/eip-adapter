@@ -1,0 +1,13 @@
+<DangKyHocPhan>
+  <SinhVien>
+    <MaSinhVien>SV005</MaSinhVien>
+    <TenSinhVien>Pham Minh Duc</TenSinhVien>
+  </SinhVien>
+  <HocPhan>
+    <SoTinChi>3</SoTinChi>
+  </HocPhan>
+  <KyHoc>
+    <NamHoc>2025-2026</NamHoc>
+    <Ky>1</Ky>
+  </KyHoc>
+</DangKyHocPhan>

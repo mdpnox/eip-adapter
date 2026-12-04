@@ -1,0 +1,17 @@
+{
+  "messageId": "b3f1c0de-0000-4000-8000-000000000001",
+  "source": "ACADEMIC",
+  "studentId": "SV001",
+  "courseId": "IT4010",
+  "credits": 3,
+  "semester": "2025.1",
+  "studentName": "Nguyen Van An",
+  "email": "an.nv@univ.edu.vn",
+  "phone": null,
+  "address": null,
+  "className": null,
+  "grade": 8.5,
+  "unitPrice": 450000,
+  "currency": "VND",
+  "tuitionAmount": 1350000
+}

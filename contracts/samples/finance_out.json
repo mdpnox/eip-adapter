@@ -1,0 +1,10 @@
+{
+  "messageId": "b3f1c0de-0000-4000-8000-000000000001",
+  "studentId": "SV001",
+  "courseId": "IT4010",
+  "credits": 3,
+  "semester": "2025.1",
+  "unitPrice": 450000,
+  "tuitionAmount": 1350000,
+  "currency": "VND"
+}

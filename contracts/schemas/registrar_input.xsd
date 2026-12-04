@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Hợp đồng đầu vào của hệ thống Registrar (XML lồng nhau).
+  Dùng để tài liệu hóa và kiểm tra tùy chọn; pipeline không từ chối thông điệp
+  dựa vào XSD này mà để Validator quyết định.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified">
+
+  <xs:simpleType name="MaType">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="20"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Năm học dạng 2025-2026 -->
+  <xs:simpleType name="NamHocType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9]{4}-[0-9]{4}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Kỳ 1, 2 hoặc 3 (kỳ hè) -->
+  <xs:simpleType name="KyType">
+    <xs:restriction base="xs:integer">
+      <xs:minInclusive value="1"/>
+      <xs:maxInclusive value="3"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:element name="DangKyHocPhan">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="SinhVien">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaSinhVien" type="MaType"/>
+              <xs:element name="TenSinhVien" type="xs:string" minOccurs="0"/>
+              <xs:element name="Lop" type="xs:string" minOccurs="0"/>
+              <xs:element name="DiaChi" type="xs:string" minOccurs="0"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="HocPhan">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaHocPhan" type="MaType"/>
+              <xs:element name="SoTinChi" type="xs:positiveInteger"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="KyHoc">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="NamHoc" type="NamHocType"/>
+              <xs:element name="Ky" type="KyType"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

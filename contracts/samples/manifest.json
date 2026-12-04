@@ -1,0 +1,37 @@
+{
+  "description": "Danh sách ca kiểm thử dữ liệu mẫu. Mỗi ca chạy qua toàn pipeline với source=None (Router tự nhận diện).",
+  "cases": [
+    {"id": "academic_ok", "file": "academic.json",
+     "expect": {"status": "ok", "studentId": "SV001", "courseId": "IT4010", "credits": 3, "semester": "2025.1", "tuitionAmount": 1350000}},
+    {"id": "registrar_ok", "file": "registrar.xml",
+     "expect": {"status": "ok", "studentId": "SV002", "courseId": "IT3020", "credits": 4, "semester": "2025.1", "tuitionAmount": 1800000}},
+    {"id": "portal_ok", "file": "portal.csv",
+     "expect": {"status": "ok", "studentId": "SV003", "courseId": "IT4040", "credits": 2, "semester": "2025.1", "tuitionAmount": 960000}},
+    {"id": "registrar_minimal_ok", "file": "cases/registrar_minimal.xml",
+     "expect": {"status": "ok", "studentId": "SV004", "courseId": "IT4010", "credits": 3, "semester": "2025.2", "tuitionAmount": 1350000}},
+
+    {"id": "academic_missing_student", "file": "cases/academic_missing_student.json",
+     "expect": {"status": "error", "stage": "validate", "errorType": "ValidationError", "contains": "studentId"}},
+    {"id": "academic_bad_credits", "file": "cases/academic_bad_credits.json",
+     "expect": {"status": "error", "stage": "validate", "errorType": "ValidationError", "contains": "credits"}},
+    {"id": "academic_zero_credits", "file": "cases/academic_zero_credits.json",
+     "expect": {"status": "error", "stage": "validate", "errorType": "ValidationError", "contains": "credits"}},
+    {"id": "academic_unknown_course", "file": "cases/academic_unknown_course.json",
+     "expect": {"status": "error", "stage": "enrich", "errorType": "EnrichmentError", "contains": "XX9999"}},
+    {"id": "academic_malformed", "file": "cases/academic_malformed.json",
+     "expect": {"status": "error", "stage": "normalize", "errorType": "ParseError", "contains": "JSON"}},
+
+    {"id": "registrar_missing_course", "file": "cases/registrar_missing_course.xml",
+     "expect": {"status": "error", "stage": "validate", "errorType": "ValidationError", "contains": "courseId"}},
+    {"id": "registrar_malformed", "file": "cases/registrar_malformed.xml",
+     "expect": {"status": "error", "stage": "normalize", "errorType": "ParseError", "contains": "XML"}},
+
+    {"id": "portal_missing_term", "file": "cases/portal_missing_term.csv",
+     "expect": {"status": "error", "stage": "validate", "errorType": "ValidationError", "contains": "semester"}},
+    {"id": "portal_header_only", "file": "cases/portal_header_only.csv",
+     "expect": {"status": "error", "stage": "normalize", "errorType": "ParseError", "contains": "CSV"}},
+
+    {"id": "unknown_format", "file": "cases/unknown_format.txt",
+     "expect": {"status": "error", "stage": "normalize", "errorType": "ParseError", "contains": "Router"}}
+  ]
+}

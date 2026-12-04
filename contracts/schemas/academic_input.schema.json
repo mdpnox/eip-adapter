@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eip-adapter.local/schemas/v1/academic_input.schema.json",
+  "title": "AcademicInput",
+  "description": "Hợp đồng đầu vào của hệ thống Academic (JSON phẳng). Dùng để tài liệu hóa và kiểm tra tùy chọn; pipeline KHÔNG từ chối thông điệp dựa vào schema này mà để Validator quyết định.",
+  "type": "object",
+  "properties": {
+    "maSV": { "type": "string", "minLength": 1 },
+    "hoTen": { "type": "string" },
+    "maHP": { "type": "string", "minLength": 1 },
+    "soTC": { "type": "integer", "minimum": 1 },
+    "hocKy": { "type": "string", "pattern": "^[0-9]{4}\\.[0-9]$", "description": "Đã ở dạng chuẩn YYYY.K." },
+    "diemQT": { "type": "number", "minimum": 0, "maximum": 10 },
+    "email": { "type": "string", "format": "email" }
+  },
+  "required": ["maSV", "maHP", "soTC", "hocKy"],
+  "additionalProperties": true
+}
