@@ -18,6 +18,13 @@ def test_registrar_semester_from_academic_year():
     assert m.address == "Ha Noi" and m.className == "KHMT-K67"
 
 
+@pytest.mark.parametrize("year,term", [("2025-2026", "10"), ("2025oops", "1"), ("2025-2026", "0"), ("2025-2030", "1")])
+def test_registrar_invalid_year_or_term_is_not_silently_rewritten(year, term):
+    raw = read("registrar.xml").replace("2025-2026", year).replace("<Ky>1</Ky>", f"<Ky>{term}</Ky>")
+    m = normalize(raw, "REGISTRAR")
+    assert m.semester is None
+
+
 def test_portal_semester_slash_to_dot():
     m = normalize(read("portal.csv"), "PORTAL")
     assert (m.studentId, m.courseId, m.credits, m.semester) == ("SV003", "IT4040", 2, "2025.1")

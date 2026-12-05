@@ -26,9 +26,10 @@ def test_non_positive_credits(credits):
         validate(canonical(credits=credits))
 
 
-def test_bad_semester_format():
+@pytest.mark.parametrize("semester", ["HK1", "2025.0", "2025.4", "2025.9", "2025.10", "2025/1"])
+def test_bad_semester_format(semester):
     with pytest.raises(ValidationError, match="semester"):
-        validate(canonical(semester="HK1"))
+        validate(canonical(semester=semester))
 
 
 def test_filter_removes_extra_fields():

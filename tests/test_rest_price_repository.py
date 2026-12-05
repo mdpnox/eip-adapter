@@ -97,6 +97,18 @@ def test_rest_503_retry():
         assert request.call_count == 3
 
 
+def test_server_data_error_does_not_retry():
+    repo = RestPriceRepository(retry_delay=0)
+
+    with patch(
+        f"{MODULE}.urlopen",
+        side_effect=http_error(500)
+    ) as request:
+        with pytest.raises(EnrichmentError, match="HTTP 500"):
+            repo.get_unit_price("IT4010")
+        assert request.call_count == 1
+
+
 # REST05: Mất kết nối
 def test_rest_connection_error():
     repo = RestPriceRepository(retry_delay=0)
@@ -132,7 +144,7 @@ def test_rest_retry_then_success():
 # REST07, REST08, REST09: Đơn giá không hợp lệ
 @pytest.mark.parametrize(
     "invalid_price",
-    [-100, "NaN", "Infinity"]
+    [-100, 0, "NaN", "Infinity", 0.5]
 )
 def test_rest_invalid_price(invalid_price):
     repo = RestPriceRepository(retry_delay=0)
@@ -145,7 +157,7 @@ def test_rest_invalid_price(invalid_price):
         return_value=mock_response(data)
     ) as request:
 
-        with pytest.raises(EnrichmentError, match="Đơn giá không hợp lệ"):
+        with pytest.raises(EnrichmentError, match="hợp lệ"):
             repo.get_unit_price("IT4010")
 
         assert request.call_count == 1
@@ -165,6 +177,14 @@ def test_rest_invalid_currency():
 
         with pytest.raises(EnrichmentError):
             repo.get_unit_price("IT4010")
+
+
+def test_rest_accepts_integer_numeric_string():
+    repo = RestPriceRepository(retry_delay=0)
+    data = valid_data()
+    data["unitPrice"] = "450000"
+    with patch(f"{MODULE}.urlopen", return_value=mock_response(data)):
+        assert repo.get_unit_price("IT4010") == Decimal("450000")
 
 
 # REST11: JSON sai cú pháp

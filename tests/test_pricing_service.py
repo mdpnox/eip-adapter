@@ -58,7 +58,7 @@ def test_service_missing_file(pricing_file):
     with pytest.raises(HTTPException) as error:
         pricing_service.get_price("IT4010")
 
-    assert error.value.status_code == 503
+    assert error.value.status_code == 500
 
 
 # File JSON bị hỏng
@@ -71,13 +71,13 @@ def test_service_corrupt_file(pricing_file):
     with pytest.raises(HTTPException) as error:
         pricing_service.get_price("IT4010")
 
-    assert error.value.status_code == 503
+    assert error.value.status_code == 500
 
 
 # Đơn giá không hợp lệ
 @pytest.mark.parametrize(
     "invalid_price",
-    [-100, "abc", float("nan"), float("inf")]
+    [-100, 0, "abc", float("nan"), float("inf"), 0.5]
 )
 def test_service_invalid_price(pricing_file, invalid_price):
     data = {
@@ -95,7 +95,13 @@ def test_service_invalid_price(pricing_file, invalid_price):
     with pytest.raises(HTTPException) as error:
         pricing_service.get_price("IT4010")
 
-    assert error.value.status_code == 503
+    assert error.value.status_code == 500
+
+
+def test_service_accepts_integer_numeric_string(pricing_file):
+    data = {"currency": "VND", "prices": {"IT4010": "450000"}}
+    pricing_file.write_text(json.dumps(data), encoding="utf-8")
+    assert pricing_service.get_price("IT4010")["unitPrice"] == 450000
 
 
 # Mô phỏng lỗi dịch vụ

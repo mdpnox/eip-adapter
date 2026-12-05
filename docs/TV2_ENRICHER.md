@@ -9,6 +9,8 @@
 - Xử lý HTTP 404, HTTP 503, timeout và lỗi kết nối.
 - Retry tối đa 2 lần khi xảy ra lỗi tạm thời.
 - Kiểm tra dữ liệu đơn giá không hợp lệ.
+- Giá đơn vị VND phải là số nguyên dương; giá dạng chuỗi số nguyên được chấp nhận nhất quán ở JSON và REST.
+- Lỗi dữ liệu cấu hình trả HTTP 500 và không retry; chỉ lỗi tạm thời như timeout/503 mới retry.
 - Giữ tương thích với chế độ JSON ban đầu.
 
 ## 2. Cài đặt thư viện
@@ -75,7 +77,7 @@ python -m uvicorn adapter.enricher.pricing_service:app --port 8001
 python -m pytest -v
 ```
 
-Bộ kiểm thử bao gồm 26 test ban đầu và 23 test bổ sung cho Pricing Service và RestPriceRepository.
+Bộ kiểm thử bao gồm các ca cho Pricing Service và RestPriceRepository: tra cứu thành công, không tìm thấy học phần, đơn giá/tiền tệ sai, timeout, lỗi kết nối và retry.
 
 Các bài kiểm thử tự động không yêu cầu khởi động Pricing Service.
 

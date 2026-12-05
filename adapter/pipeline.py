@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import List, Optional
 
 from contracts.models import FinanceMessage, IntegrationError
-from adapter.enricher import PriceRepository, enrich
+from adapter.enricher import PriceProvider, PriceRepository, enrich
 from adapter.filter_validator import to_finance, validate
 from adapter.normalizer import normalize
 
@@ -37,7 +37,7 @@ class InvalidMessageChannel:
 def process(
     raw: str,
     source: Optional[str],
-    repo: PriceRepository,
+    repo: PriceProvider,
     invalid: Optional[InvalidMessageChannel] = None,
 ) -> Optional[FinanceMessage]:
     """source=None: Router tự nhận diện. Trả FinanceMessage nếu thành công, None nếu lỗi (đã vào invalid channel)."""

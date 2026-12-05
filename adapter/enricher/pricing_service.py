@@ -1,11 +1,11 @@
-
+﻿
 import json
 import os
 import time
-from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from .money import parse_unit_price
 
 app = FastAPI(
     title="Pricing Service",
@@ -66,7 +66,7 @@ def get_price(course_id: str):
 
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise HTTPException(
-            status_code=503,
+            status_code=500,
             detail=f"Nguồn dữ liệu đơn giá bị lỗi: {exc}"
         )
 
@@ -80,22 +80,15 @@ def get_price(course_id: str):
     try:
         raw_price = prices[course_id]
 
-        if type(raw_price) not in (int, float):
-            raise ValueError("Đơn giá phải là số")
-
-        unit_price = Decimal(str(raw_price))
-
-        if not unit_price.is_finite() or unit_price < 0:
-            raise ValueError("Đơn giá không hợp lệ")
-
-    except (ValueError, TypeError, InvalidOperation) as exc:
+        unit_price = parse_unit_price(raw_price)
+    except ValueError as exc:
         raise HTTPException(
-            status_code=503,
+            status_code=500,
             detail=f"Dữ liệu đơn giá bị lỗi: {exc}"
         )
 
     return {
         "courseId": course_id,
-        "unitPrice": raw_price,
+        "unitPrice": int(unit_price),
         "currency": currency
     }

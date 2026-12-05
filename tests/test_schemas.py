@@ -67,6 +67,7 @@ def test_canonical_stage_is_lenient_so_validator_can_do_its_job():
         ("Validated", {"courseId": DROP}),
         ("Validated", {"credits": 0}),
         ("Validated", {"semester": "HK1"}),
+        ("Validated", {"semester": "2025.4"}),
         ("Enriched", {"unitPrice": None}),
         ("Enriched", {"tuitionAmount": -1}),
         ("Enriched", {"currency": DROP}),
@@ -139,6 +140,8 @@ def test_academic_input_schema():
         jsonschema.validate(mutate(load_json("academic.json"), {"soTC": 0}), schema)
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate(mutate(load_json("academic.json"), {"maSV": DROP}), schema)
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(mutate(load_json("academic.json"), {"hocKy": "2025.9"}), schema)
 
 
 def test_portal_input_schema():
@@ -149,6 +152,8 @@ def test_portal_input_schema():
         jsonschema.validate({**row, "term": "2025.1"}, schema)  # Portal phải dùng dấu "/"
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate({**row, "credit_hours": "0"}, schema)
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate({**row, "term": "2025/4"}, schema)
 
 
 # ---------- XSD của Registrar ----------

@@ -43,7 +43,7 @@ Cùng một thực thể nhưng càng đi sâu pipeline càng có nhiều ràng 
 | `studentId` | string | Validated | ≤ 20 ký tự (Validator) | Normalizer | Có |
 | `courseId` | string | Validated | ≤ 20 ký tự (Validator) | Normalizer | Có |
 | `credits` | integer | Validated | ≥ 1 | Normalizer | Có |
-| `semester` | string | Validated | `^\d{4}\.\d$`, vd `2025.1` | Normalizer | Có |
+| `semester` | string | Validated | `^\d{4}\.[1-3]$`, vd `2025.1` | Normalizer | Có |
 | `studentName` | string | không | không giới hạn | Normalizer | Không |
 | `email` | string | không | định dạng email | Normalizer | Không |
 | `phone` | string | không | không giới hạn | Normalizer | Không |
@@ -65,6 +65,7 @@ Cùng một thực thể nhưng càng đi sâu pipeline càng có nhiều ràng 
 | Trường nguồn không có | `null` |
 | CSV Portal: header hoa/thường, có khoảng trắng | Vẫn đọc được (so khớp không phân biệt hoa/thường, cắt khoảng trắng) |
 | CSV Portal có nhiều hơn 1 dòng dữ liệu | `ParseError` (không bỏ sót âm thầm); cần tách thành nhiều thông điệp trước |
+| XML Registrar có năm học/kỳ sai định dạng | Chuẩn hóa `semester` thành `null` để Validator báo lỗi; không lấy tiền tố của giá trị sai để tạo kỳ có vẻ hợp lệ |
 | XML Registrar có DTD/ENTITY | `ParseError` (chống tấn công mở rộng thực thể) |
 
 ## 5. Quy tắc nghiệp vụ JSON Schema không biểu diễn được
@@ -89,7 +90,7 @@ Các quy tắc này nằm trong code và được test, cần nêu trong báo c�
 | `contracts/schema_utils.py` | Python | `validate_canonical(obj, stage)`, `validate_finance(obj)` |
 
 Schema đầu vào dùng để **tài liệu hóa và kiểm tra tùy chọn**, pipeline không từ chối message dựa vào chúng:
-thông điệp thiếu trường vẫn phải đi qua Normalizer để Validator báo lỗi đúng chỗ, và message lỗi vào Invalid Message Channel.
+thông điệp thiếu/sai trường nghiệp vụ vẫn đi qua Normalizer để Validator báo lỗi đúng chỗ, và message lỗi vào Invalid Message Channel. Lỗi cú pháp không thể parse (JSON/XML/CSV hỏng) vẫn bị Normalizer từ chối bằng `ParseError`.
 
 ```python
 from contracts.schema_utils import validate_canonical, validate_finance

@@ -10,7 +10,7 @@ from contracts.models import CanonicalEnrollment, ValidationError
 
 REQUIRED_FIELDS = ("studentId", "courseId", "credits", "semester")
 MAX_ID_LENGTH = 20  # khớp với contracts/schemas (Validated, FinanceMessage)
-_SEMESTER_RE = re.compile(r"^\d{4}\.\d$")
+_SEMESTER_RE = re.compile(r"^\d{4}\.[1-3]$")
 
 
 def validate(msg: CanonicalEnrollment) -> CanonicalEnrollment:
@@ -24,5 +24,5 @@ def validate(msg: CanonicalEnrollment) -> CanonicalEnrollment:
     if msg.credits <= 0:
         raise ValidationError(f"credits phải là số nguyên dương, nhận được {msg.credits}")
     if not _SEMESTER_RE.match(msg.semester):
-        raise ValidationError(f"semester phải có dạng YYYY.K (vd. 2025.1), nhận được {msg.semester!r}")
+        raise ValidationError(f"semester phải có dạng YYYY.K với K từ 1 đến 3 (vd. 2025.1), nhận được {msg.semester!r}")
     return msg

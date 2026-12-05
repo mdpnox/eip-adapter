@@ -9,7 +9,7 @@
     "hoTen": { "type": "string" },
     "maHP": { "type": "string", "minLength": 1 },
     "soTC": { "type": "integer", "minimum": 1 },
-    "hocKy": { "type": "string", "pattern": "^[0-9]{4}\\.[0-9]$", "description": "Đã ở dạng chuẩn YYYY.K." },
+    "hocKy": { "type": "string", "pattern": "^[0-9]{4}\\.[1-3]$", "description": "Đã ở dạng chuẩn YYYY.K, K từ 1 đến 3." },
     "diemQT": { "type": "number", "minimum": 0, "maximum": 10 },
     "email": { "type": "string", "format": "email" }
   },

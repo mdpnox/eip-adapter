@@ -1,18 +1,19 @@
 
 import json
 import time
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from http.client import HTTPException
 from urllib.request import urlopen
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 
 from contracts.models import EnrichmentError
+from .money import parse_unit_price
 
 
 class RestPriceRepository:
 
-    RETRYABLE_STATUS_CODES = {408, 429, 500, 502, 503, 504}
+    RETRYABLE_STATUS_CODES = {408, 429, 502, 503, 504}
 
     def __init__(
         self,
@@ -131,14 +132,11 @@ class RestPriceRepository:
         data = self._request_price(course_id)
 
         try:
-            unit_price = Decimal(str(data["unitPrice"]))
+            unit_price = parse_unit_price(data["unitPrice"])
             currency = data["currency"]
 
             if data["courseId"] != course_id:
                 raise ValueError("Sai mã học phần")
-
-            if not unit_price.is_finite() or unit_price < 0:
-                raise ValueError("Đơn giá không hợp lệ")
 
             if currency != "VND":
                 raise ValueError("Đơn vị tiền tệ không hợp lệ")
@@ -147,7 +145,6 @@ class RestPriceRepository:
             KeyError,
             TypeError,
             ValueError,
-            InvalidOperation
         ) as exc:
             raise EnrichmentError(
                 f"Dữ liệu đơn giá không hợp lệ: {exc}"

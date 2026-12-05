@@ -95,8 +95,16 @@ def translate_registrar(raw: str) -> Dict:
     year, term = text("KyHoc/NamHoc"), text("KyHoc/Ky")
     semester = None
     if year and term:
-        year_match = re.match(r"\d{4}", year)  # '2025-2026' -> '2025'
-        semester = normalize_semester(f"{year_match.group(0)}.{term}") if year_match else None
+        # Require complete year/term values; a prefix match can turn invalid
+        # input such as term="10" into a plausible but incorrect semester.
+        year_match = re.fullmatch(r"(\d{4})(?:-(\d{4}))?", year)
+        term_match = re.fullmatch(r"[1-3]", term)
+        consecutive_years = (
+            year_match is not None
+            and (year_match.group(2) is None or int(year_match.group(2)) == int(year_match.group(1)) + 1)
+        )
+        if consecutive_years and term_match:
+            semester = f"{year_match.group(1)}.{term_match.group(0)}"
 
     return {
         "studentId": text("SinhVien/MaSinhVien"),
