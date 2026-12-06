@@ -1,0 +1,60 @@
+==============================================================================
+TV3 - DEMO END-TO-END: Normalizer -> Validator -> Enricher -> Filter -> Finance
+==============================================================================
+
+--- academic_ok  (academic.json) ---
+[Finance] nhận: {"messageId": "9870d098-5230-4362-93b8-ac88ccde9820", "studentId": "SV001", "courseId": "IT4010", "credits": 3, "semester": "2025.1", "unitPrice": 450000, "tuitionAmount": 1350000, "currency": "VND"}
+  [OK]   -> Finance | SV: SV001 | HP: IT4010 | 3 TC | 2025.1 | hoc phi: 1,350,000 VND
+
+--- registrar_ok  (registrar.xml) ---
+[Finance] nhận: {"messageId": "f8d5dd87-c8f3-49bb-874a-39b4a981ab38", "studentId": "SV002", "courseId": "IT3020", "credits": 4, "semester": "2025.1", "unitPrice": 450000, "tuitionAmount": 1800000, "currency": "VND"}
+  [OK]   -> Finance | SV: SV002 | HP: IT3020 | 4 TC | 2025.1 | hoc phi: 1,800,000 VND
+
+--- portal_ok  (portal.csv) ---
+[Finance] nhận: {"messageId": "8ca550d7-dfd4-42e1-a215-4cb57cc54d63", "studentId": "SV003", "courseId": "IT4040", "credits": 2, "semester": "2025.1", "unitPrice": 480000, "tuitionAmount": 960000, "currency": "VND"}
+  [OK]   -> Finance | SV: SV003 | HP: IT4040 | 2 TC | 2025.1 | hoc phi: 960,000 VND
+
+--- registrar_minimal_ok  (cases/registrar_minimal.xml) ---
+[Finance] nhận: {"messageId": "94cf8fa4-f040-417c-8429-14eb7e8a2e8a", "studentId": "SV004", "courseId": "IT4010", "credits": 3, "semester": "2025.2", "unitPrice": 450000, "tuitionAmount": 1350000, "currency": "VND"}
+  [OK]   -> Finance | SV: SV004 | HP: IT4010 | 3 TC | 2025.2 | hoc phi: 1,350,000 VND
+
+--- academic_missing_student  (cases/academic_missing_student.json) ---
+  [LOI]  buoc 'validate' | ValidationError: Thiếu trường bắt buộc: studentId
+
+--- academic_bad_credits  (cases/academic_bad_credits.json) ---
+  [LOI]  buoc 'validate' | ValidationError: Thiếu trường bắt buộc: credits
+
+--- academic_zero_credits  (cases/academic_zero_credits.json) ---
+  [LOI]  buoc 'validate' | ValidationError: credits phải là số nguyên dương, nhận được 0
+
+--- academic_unknown_course  (cases/academic_unknown_course.json) ---
+  [LOI]  buoc 'enrich' | EnrichmentError: Không tìm thấy đơn giá cho học phần 'XX9999'
+
+--- academic_malformed  (cases/academic_malformed.json) ---
+  [LOI]  buoc 'normalize' | ParseError: Academic: JSON sai cú pháp: Expecting property name enclosed in double quotes: line 4 column 1 (char 41)
+
+--- registrar_missing_course  (cases/registrar_missing_course.xml) ---
+  [LOI]  buoc 'validate' | ValidationError: Thiếu trường bắt buộc: courseId
+
+--- registrar_malformed  (cases/registrar_malformed.xml) ---
+  [LOI]  buoc 'normalize' | ParseError: Registrar: XML sai cú pháp: no element found: line 5, column 0
+
+--- portal_missing_term  (cases/portal_missing_term.csv) ---
+  [LOI]  buoc 'validate' | ValidationError: Thiếu trường bắt buộc: semester
+
+--- portal_header_only  (cases/portal_header_only.csv) ---
+  [LOI]  buoc 'normalize' | ParseError: Portal: CSV không có dòng dữ liệu
+
+--- unknown_format  (cases/unknown_format.txt) ---
+  [LOI]  buoc 'normalize' | ParseError: Router: không nhận diện được định dạng (không phải JSON Academic, XML Registrar hay CSV Portal)
+
+==============================================================================
+TONG KET
+==============================================================================
+  Tong so ca chay      : 14
+  Gui thanh cong       : 4
+  Vao Invalid Channel  : 10
+  Tong hoc phi         : 5,460,000 VND
+  File Finance         : C:\Users\ADMIN\Desktop\Nhập môn tích hợp hệ thống\output\finance_received.jsonl
+  File Invalid Channel : C:\Users\ADMIN\Desktop\Nhập môn tích hợp hệ thống\output\invalid_channel.jsonl
+==============================================================================

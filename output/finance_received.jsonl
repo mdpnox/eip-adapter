@@ -1,4 +1,4 @@
-{"messageId": "5f014a49-8dc7-4cb0-81c2-2827b8638f13", "studentId": "SV001", "courseId": "IT4010", "credits": 3, "semester": "2025.1", "unitPrice": 450000, "tuitionAmount": 1350000, "currency": "VND"}
-{"messageId": "4d1a74d8-0a96-41e5-b59d-f24504fc99af", "studentId": "SV002", "courseId": "IT3020", "credits": 4, "semester": "2025.1", "unitPrice": 450000, "tuitionAmount": 1800000, "currency": "VND"}
-{"messageId": "73ccc128-131d-441d-98c8-fe72722e91c8", "studentId": "SV003", "courseId": "IT4040", "credits": 2, "semester": "2025.1", "unitPrice": 480000, "tuitionAmount": 960000, "currency": "VND"}
-{"messageId": "b2c564a6-8bd0-4267-86e7-2fa9c96649cb", "studentId": "SV004", "courseId": "IT4010", "credits": 3, "semester": "2025.2", "unitPrice": 450000, "tuitionAmount": 1350000, "currency": "VND"}
+{"messageId": "9870d098-5230-4362-93b8-ac88ccde9820", "studentId": "SV001", "courseId": "IT4010", "credits": 3, "semester": "2025.1", "unitPrice": 450000, "tuitionAmount": 1350000, "currency": "VND"}
+{"messageId": "f8d5dd87-c8f3-49bb-874a-39b4a981ab38", "studentId": "SV002", "courseId": "IT3020", "credits": 4, "semester": "2025.1", "unitPrice": 450000, "tuitionAmount": 1800000, "currency": "VND"}
+{"messageId": "8ca550d7-dfd4-42e1-a215-4cb57cc54d63", "studentId": "SV003", "courseId": "IT4040", "credits": 2, "semester": "2025.1", "unitPrice": 480000, "tuitionAmount": 960000, "currency": "VND"}
+{"messageId": "94cf8fa4-f040-417c-8429-14eb7e8a2e8a", "studentId": "SV004", "courseId": "IT4010", "credits": 3, "semester": "2025.2", "unitPrice": 450000, "tuitionAmount": 1350000, "currency": "VND"}
