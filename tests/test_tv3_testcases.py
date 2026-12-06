@@ -40,6 +40,14 @@ VALID_CASES = [
 #: 4 trường bắt buộc mà Validator phải kiểm tra.
 REQUIRED_FIELDS = ("studentId", "courseId", "credits", "semester")
 
+#: Trường canonical -> tên trường trong academic.json, để dựng ca thiếu từng trường.
+ACADEMIC_SOURCE_KEY = {
+    "studentId": "maSV",
+    "courseId": "maHP",
+    "credits": "soTC",
+    "semester": "hocKy",
+}
+
 #: Các file mẫu sai định dạng trong contracts/samples/cases/.
 #: (file, errorType, stage, chuỗi con kỳ vọng có trong thông báo lỗi)
 MALFORMED_CASES = [
@@ -124,15 +132,17 @@ def test_missing_required_field_is_rejected(field):
 @pytest.mark.parametrize("field", REQUIRED_FIELDS)
 def test_missing_required_field_goes_to_invalid_channel(field):
     """G2: thiếu trường bắt buộc ở bước validate -> Invalid Message Channel."""
-    raw = json.dumps({**load_json("academic.json"),
-                      "maSV": None, "maHP": None, "soTC": None, "hocKy": None})
+    payload = load_json("academic.json")
+    payload[ACADEMIC_SOURCE_KEY[field]] = None
+    raw = json.dumps(payload)
+
     invalid = InvalidMessageChannel()
     assert process(raw, "ACADEMIC", PriceRepository(), invalid) is None
 
     record = invalid.items[-1]
     assert record["stage"] == "validate"
     assert record["errorType"] == "ValidationError"
-    assert field.split("Id")[0].lower() in record["error"].lower() or field in record["error"]
+    assert field in record["error"]
 
 
 def test_empty_string_counts_as_missing():
@@ -502,8 +512,8 @@ def test_demo_script_output_files_are_valid_jsonl(tmp_path, monkeypatch):
 
 def test_demo_script_output_files_are_not_gitignored():
     """G7: file bằng chứng phải được commit được (không bị .gitignore chặn)."""
-    subprocess = pytest.importorskip("subprocess")
     from pathlib import Path
+    import subprocess
 
     root = Path(__file__).resolve().parent.parent
     for name in ("output/finance_received.jsonl", "output/invalid_channel.jsonl"):

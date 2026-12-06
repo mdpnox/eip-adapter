@@ -11,8 +11,7 @@ class FinanceReceiver:
     def __init__(self, verbose: bool = True, out_path: Optional[Path] = None):
         self.received: List[dict] = []
         self.verbose = verbose
-        # Nếu có out_path thì ghi thêm mỗi thông điệp nhận được ra file JSONL
-        # (một dòng JSON mỗi tin) để làm bằng chứng cho báo cáo.
+        # out_path: ghi mỗi thông điệp ra 1 dòng JSON
         self.out_path = Path(out_path) if out_path else None
 
     def receive(self, message: FinanceMessage) -> None:

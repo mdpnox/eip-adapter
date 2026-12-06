@@ -4,14 +4,13 @@ TV3 - Script demo end-to-end cho phần Content Filter + Validator + Tích hợp
     python tools/demo_tv3.py
 
 Chạy toàn bộ ca mẫu trong contracts/samples/manifest.json qua pipeline đầy đủ
-(Normalizer -> Validator -> Content Enricher -> Content Filter -> Finance),
-rồi ghi lại bằng chứng:
+và ghi ra 2 file bằng chứng:
 
-    output/finance_received.jsonl   - các thông điệp đã gửi Finance
-    output/invalid_channel.jsonl     - các thông điệp lỗi (Invalid Message Channel)
+    output/finance_received.jsonl   - thông điệp đã gửi Finance
+    output/invalid_channel.jsonl     - thông điệp lỗi
 
-Tên file "invalid_channel.jsonl" (không phải "invalid_messages.jsonl") là vì
-.gitignore của nhóm đã ignore sẵn "invalid_messages.jsonl" ở mọi cấp thư mục.
+Tên file output là invalid_channel.jsonl chứ không phải invalid_messages.jsonl
+vì .gitignore của nhóm đã ignore sẵn invalid_messages.jsonl.
 """
 import json
 import sys

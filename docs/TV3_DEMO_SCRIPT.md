@@ -26,7 +26,7 @@ git log --oneline -5
 
 ---
 
-## Bước 2 — Chạy test suite (1 phút) ⭐ *điểm chính*
+## Bước 2 — Chạy test suite (1 phút)
 
 ```powershell
 pytest
@@ -40,7 +40,7 @@ pytest
 **Nói:** *"Em viết 66 test mới cho phần Content Filter, Validator và tích hợp.
 Tổng số test của cả nhóm đi từ 157 lên 223, tất cả đều xanh."*
 
-> Ảnh minh hoạ: [`docs/images/pytest_results.png`](images/pytest_results.png)
+> Ảnh chụp: [`docs/images/terminal_pytest.png`](images/terminal_pytest.png)
 
 ---
 
@@ -59,7 +59,7 @@ thiếu trường bắt buộc, tra cứu bổ sung thất bại, và định d�
 
 ---
 
-## Bước 4 — Demo end-to-end: 14 ca mẫu (2 phút) ⭐ *điểm chính*
+## Bước 4 — Demo end-to-end: 14 ca mẫu (2 phút)
 
 ```powershell
 python tools/demo_tv3.py
@@ -100,7 +100,7 @@ TONG KET
 - `buoc 'validate'` → thiếu trường bắt buộc (**TV3**)
 - `buoc 'enrich'` → tra cứu đơn giá thất bại (TV2)
 
-> Ảnh minh hoạ: [`docs/images/demo_end_to_end.png`](images/demo_end_to_end.png)
+> Ảnh chụp: [`docs/images/terminal_demo_end_to_end.png`](images/terminal_demo_end_to_end.png)
 
 ---
 
@@ -119,7 +119,7 @@ type output\invalid_channel.jsonl
 **Nói:** *"Mỗi thông điệp lỗi đều lưu kèm bước phát hiện lỗi, loại lỗi, thông báo chi tiết
 và cả thông điệp gốc — để sau này sửa rồi chạy lại được."*
 
-> Ảnh minh hoạ: [`docs/images/demo_invalid_channel.png`](images/demo_invalid_channel.png)
+> Ảnh chụp: [`docs/images/terminal_invalid_channel.png`](images/terminal_invalid_channel.png)
 
 ---
 
@@ -162,21 +162,20 @@ tức là Finance sẽ từ chối thông điệp nếu có thừa trường."*
 
 ---
 
-## Bước 8 — Dựng ảnh minh hoạ (30 giây)
+## Bước 8 — Chụp ảnh màn hình (30 giây)
 
-```powershell
-python tools/render_tv3_images.py
-```
+Sau khi chạy xong bước 2, 4 hoặc 5, chụp màn hình terminal bằng
+`Win + Shift + S` rồi lưu vào `docs/images/` với tên tương ứng:
 
-**Kỳ vọng:**
-```
-  docs\images\demo_end_to_end.png  (1080x951)
-  docs\images\demo_invalid_channel.png  (1080x300)
-  docs\images\pytest_results.png  (1080x552)
-```
+| Ảnh | Chụp khi nào |
+|---|---|
+| `terminal_demo_end_to_end.png` | vừa chạy xong `python tools/demo_tv3.py` |
+| `terminal_pytest.png` | vừa chạy xong `pytest` |
+| `terminal_invalid_channel.png` | vừa chạy xong `type output\invalid_channel.jsonl` |
 
-**Nói:** *"Ba ảnh này được dựng tự động từ log thật của lần chạy vừa rồi,
-nên hình ảnh luôn khớp với kết quả thực tế."*
+> Nên tối đa hoá terminal trước khi chụp (`Win + Up`) để log hiện đủ.
+
+**Nói:** *"Đây là ảnh chụp màn hình lúc chạy thật trên máy."*
 
 ---
 
@@ -227,15 +226,10 @@ pytest tests/test_tv3_testcases.py::test_missing_required_field_is_rejected -v
 
 | # | Bằng chứng | Nguồn |
 |---|---|---|
-| 1 | Log chạy end-to-end 14 ca | [`docs/images/demo_end_to_end.png`](images/demo_end_to_end.png) |
-| 2 | 10 thông điệp lỗi vào Invalid Channel | [`docs/images/demo_invalid_channel.png`](images/demo_invalid_channel.png) |
-| 3 | Kết quả 223 test pass | [`docs/images/pytest_results.png`](images/pytest_results.png) |
-| 4 | Log văn bản đầy đủ | [`docs/demo_log.txt`](demo_log.txt) |
-| 5 | File JSONL thông điệp gửi Finance | `output/finance_received.jsonl` |
-| 6 | File JSONL thông điệp lỗi | `output/invalid_channel.jsonl` |
+| 1 | Log chạy end-to-end 14 ca | [`docs/images/terminal_demo_end_to_end.png`](images/terminal_demo_end_to_end.png) |
+| 2 | 10 thông điệp lỗi vào Invalid Channel | [`docs/images/terminal_invalid_channel.png`](images/terminal_invalid_channel.png) |
+| 3 | Kết quả 223 test pass | [`docs/images/terminal_pytest.png`](images/terminal_pytest.png) |
+| 4 | File JSONL thông điệp gửi Finance | `output/finance_received.jsonl` |
+| 5 | File JSONL thông điệp lỗi | `output/invalid_channel.jsonl` |
 
-> **Lưu ý về ảnh:** ba ảnh PNG ở trên được **dựng tự động từ log thật**
-> bằng `tools/render_tv3_images.py`. Nếu bạn muốn ảnh chụp màn hình thật
-> (có con trỏ chuột, thanh tiêu đề terminal) thì dùng công cụ chụp màn hình
-> của Windows: `Win + Shift + S` rồi chụp vùng terminal ngay khi chạy
-> các bước 2, 4, 5.
+Cả ba ảnh đều là ảnh chụp màn hình terminal lúc chạy thật trên máy.

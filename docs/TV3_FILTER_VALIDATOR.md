@@ -53,28 +53,28 @@ Nguồn chuẩn: `contracts/mapping.md` mục 2 và `contracts/schemas/finance_m
 
 | Trường canonical | Gửi Finance? | Lý do |
 |---|---|---|
-| `messageId` | ✅ Có | Giữ để Finance đối soát (Correlation Identifier) |
-| `studentId` | ✅ Có | Khoá định danh sinh viên |
-| `courseId` | ✅ Có | Khoá định danh học phần |
-| `credits` | ✅ Có | Cơ sở tính học phí |
-| `semester` | ✅ Có | Kỳ phát sinh học phí |
-| `unitPrice` | ✅ Có | Đơn giá 1 tín chỉ |
-| `tuitionAmount` | ✅ Có | Số tiền Finance cần ghi nhận |
-| `currency` | ✅ Có | Đơn vị tiền tệ |
-| `studentName` | ❌ Không | Finance đối soát bằng `studentId`, không cần tên |
-| `email` | ❌ Không | **Dữ liệu cá nhân**, không cần cho tính học phí |
-| `phone` | ❌ Không | **Dữ liệu cá nhân**, không cần cho tính học phí |
-| `address` | ❌ Không | **Dữ liệu cá nhân**, không cần cho tính học phí |
-| `className` | ❌ Không | Không liên quan học phí |
-| `grade` | ❌ Không | Không liên quan học phí |
-| `source` | ❌ Không | Thông tin nội bộ của adapter, Finance không cần biết |
+| `messageId` | Có | Giữ để Finance đối soát (Correlation Identifier) |
+| `studentId` | Có | Khoá định danh sinh viên |
+| `courseId` | Có | Khoá định danh học phần |
+| `credits` | Có | Cơ sở tính học phí |
+| `semester` | Có | Kỳ phát sinh học phí |
+| `unitPrice` | Có | Đơn giá 1 tín chỉ |
+| `tuitionAmount` | Có | Số tiền Finance cần ghi nhận |
+| `currency` | Có | Đơn vị tiền tệ |
+| `studentName` | Không | Finance đối soát bằng `studentId`, không cần tên |
+| `email` | Không | **Dữ liệu cá nhân**, không cần cho tính học phí |
+| `phone` | Không | **Dữ liệu cá nhân**, không cần cho tính học phí |
+| `address` | Không | **Dữ liệu cá nhân**, không cần cho tính học phí |
+| `className` | Không | Không liên quan học phí |
+| `grade` | Không | Không liên quan học phí |
+| `source` | Không | Thông tin nội bộ của adapter, Finance không cần biết |
 
 **Kết quả: thông điệp đầu ra có đúng 8 trường.** Ba trường dữ liệu cá nhân
 (`email`, `phone`, `address`) không bao giờ tới Finance.
 
 ### 2.3. Vì sao Content Filter đặt sau Validator và Enricher
 
-Đây là điểm thiết kế quan trọng, và là lý do thứ tự trong pipeline không được đảo:
+Thứ tự này không nên đảo:
 
 | Nếu Filter đặt **trước** Validator | Nếu Filter đặt **sau** Validator + Enricher (cách đang làm) |
 |---|---|
@@ -97,7 +97,7 @@ def to_finance(msg):
     return FinanceMessage(..., currency=msg.currency or "VND")
 ```
 
-Ba điều kiện mà Content Filter đảm bảo:
+Content Filter đảm bảo ba điều:
 
 1. **Đủ trường** — thiếu bất kỳ trường nào trong 7 trường bắt buộc thì raise `ValidationError` kèm tên trường thiếu (không gửi tin thiếu chỗ sang Finance).
 2. **Đúng 8 trường** — dựng `FinanceMessage` từ danh sách trường cho trước, không copy nguyên dict.
@@ -147,7 +147,7 @@ Cả bốn loại đều kế thừa `IntegrationError`, nên `adapter/pipeline.
 
 Một thông điệp hỏng **không được làm sập cả pipeline**. Nếu adapter dừng lại ở tin lỗi đầu tiên thì 13 tin hợp lệ còn lại sẽ không bao giờ được xử lý — mất dữ liệu học phí.
 
-Invalid Message Channel là nơi gom mọi tin lỗi lại, kèm **ngữ cảnh đầy đủ** để tra cứu:
+Invalid Message Channel gom mọi tin lỗi lại, kèm ngữ cảnh để tra cứu:
 
 ```json
 {
@@ -223,12 +223,12 @@ File `tests/test_tv3_testcases.py` — **66 test**, chia theo 7 nhóm tình hu�
 
 | Nhóm | Yêu cầu trong đề bài | Số test | Nội dung kiểm tra |
 |---|---|---|---|
-| **G1** | Thông điệp hợp lệ | 6 | Cả 3 nguồn (Academic JSON / Registrar XML / Portal CSV) đi hết pipeline tới Finance; đúng `studentId`/`courseId`/`credits`/`semester`/`unitPrice`/`tuitionAmount`; `tuitionAmount = credits × unitPrice`; `messageId` duy nhất mỗi lần chuẩn hoá |
-| **G2** | Thiếu trường bắt buộc | 8 | Thiếu từng trường trong 4 trường → `ValidationError` **nêu đúng tên trường**; chuỗi rỗng cũng tính là thiếu; `credits ≤ 0`; `semester` sai 6 dạng; mã dài quá 20 ký tự |
-| **G3** | Tra cứu bổ sung thất bại | 3 | Học phần không có trong bảng giá → `EnrichmentError`; nguồn giá hỏng → `EnrichmentError`; **một ca lỗi không làm hỏng các ca sau** |
-| **G4** | Định dạng sai | 8 | JSON/XML/CSV hỏng và định dạng lạ → `ParseError` ở stage `normalize`; nguồn không hỗ trợ → `ParseError` |
+| **G1** | Thông điệp hợp lệ | 8 | Cả 3 nguồn (Academic JSON / Registrar XML / Portal CSV) đi hết pipeline tới Finance; đúng `studentId`/`courseId`/`credits`/`semester`/`unitPrice`/`tuitionAmount`; `tuitionAmount = credits × unitPrice`; `messageId` duy nhất mỗi lần chuẩn hoá |
+| **G2** | Thiếu trường bắt buộc | 13 | Thiếu từng trường trong 4 trường → `ValidationError` **nêu đúng tên trường**; chuỗi rỗng cũng tính là thiếu; `credits ≤ 0`; `semester` sai 6 dạng; mã dài quá 20 ký tự |
+| **G3** | Tra cứu bổ sung thất bại | 4 | Học phần không có trong bảng giá → `EnrichmentError`; nguồn giá hỏng → `EnrichmentError`; **một ca lỗi không làm hỏng các ca sau** |
+| **G4** | Định dạng sai | 9 | JSON/XML/CSV hỏng và định dạng lạ → `ParseError` ở stage `normalize`; nguồn không hỗ trợ → `ParseError` |
 | **G5** | Content Filter | 8 | Đầu ra khớp `finance_out.json`; loại bỏ đủ `email`/`phone`/`address`/`className`/`grade`/`studentName`/`source`; đúng 8 trường; thiếu giá → lỗi nêu đúng trường; đầu ra validate được theo `finance_message.schema.json`; giữ `messageId` để đối soát |
-| **G6** | Tích hợp end-to-end | 15 | Toàn bộ **14 ca** trong `manifest.json` → đúng `stage`/`errorType`/`contains`; bộ ca mẫu phủ đủ 3 stage lỗi; **pipeline không bao giờ sập**; Invalid Channel lưu đủ ngữ cảnh |
+| **G6** | Tích hợp end-to-end | 17 | Toàn bộ **14 ca** trong `manifest.json` → đúng `stage`/`errorType`/`contains`; bộ ca mẫu phủ đủ 3 stage lỗi; **pipeline không bao giờ sập**; Invalid Channel lưu đủ ngữ cảnh |
 | **G7** | Finance receiver | 7 | Nhận & lưu đúng thông điệp; ghi file JSONL đúng cấu trúc từng dòng; `summary()` đúng số tiền; chế độ verbose vẫn in như cũ; script demo chạy được; file bằng chứng không bị `.gitignore` chặn |
 
 ### 6.2. Nguyên tắc kiểm thử
@@ -247,7 +247,7 @@ Toàn bộ repository:
 
 ```
 $ pytest
-223 passed in 1.46s
+223 passed
 ```
 
 | Nhóm | Trước TV3 | Sau TV3 |
@@ -294,17 +294,17 @@ TONG KET
 | `validate` | 5 | Thiếu `studentId`/`courseId`/`credits`/`semester` |
 | `enrich` | 1 | Học phần không có trong bảng đơn giá |
 
-Toàn bộ log chạy thật: [`docs/demo_log.txt`](demo_log.txt). Kịch bản quay demo: [`docs/TV3_DEMO_SCRIPT.md`](TV3_DEMO_SCRIPT.md).
+Kịch bản quay demo: [`docs/TV3_DEMO_SCRIPT.md`](TV3_DEMO_SCRIPT.md).
 
 ### 6.5. Minh họa bằng hình ảnh
 
+Các ảnh dưới đây là ảnh chụp màn hình terminal khi chạy thật trên máy:
+
 | Ảnh | Nội dung |
 |---|---|
-| [`docs/images/demo_end_to_end.png`](images/demo_end_to_end.png) | Log chạy end-to-end 14 ca |
-| [`docs/images/demo_invalid_channel.png`](images/demo_invalid_channel.png) | Các thông điệp lỗi đi vào Invalid Message Channel |
-| [`docs/images/pytest_results.png`](images/pytest_results.png) | Kết quả chạy test |
-
-> Ảnh được dựng trực tiếp từ log thật của các lần chạy trên máy, không phải minh hoạ bằng tay.
+| [`docs/images/terminal_demo_end_to_end.png`](images/terminal_demo_end_to_end.png) | Lệnh `python tools/demo_tv3.py` và toàn bộ log 14 ca + bảng TỔNG KẾT |
+| [`docs/images/terminal_pytest.png`](images/terminal_pytest.png) | Lệnh `pytest` — 223 test, tất cả pass |
+| [`docs/images/terminal_invalid_channel.png`](images/terminal_invalid_channel.png) | Lệnh `type output\invalid_channel.jsonl` — 10 thông điệp lỗi |
 
 ---
 
@@ -341,18 +341,7 @@ Toàn bộ log chạy thật: [`docs/demo_log.txt`](demo_log.txt). Kịch bản 
 
 ---
 
-## 8. Tóm tắt cho nhóm
-
-| Nội dung | Kết quả |
-|---|---|
-| Content Filter | Giữ đúng 8 trường theo `mapping.md`; loại bỏ dữ liệu cá nhân; tuân thủ `finance_message.schema.json` |
-| Validator | 4 trường bắt buộc + độ dài mã + số tín chỉ + định dạng học kỳ; thông báo lỗi nêu tên trường |
-| Finance receiver | Nhận thông điệp, in console, ghi file JSONL, có `summary()` |
-| Tích hợp end-to-end | `tools/demo_tv3.py` chạy 14 ca: 4 thành công, 10 lỗi vào Invalid Channel |
-| Kiểm thử | +66 test, tổng repo 157 → 223, tất cả pass |
-| Bằng chứng | `output/*.jsonl`, `docs/demo_log.txt`, `docs/images/*.png` |
-
-### Các thay đổi của TV3 (không đụng phần của thành viên khác)
+## 8. Các file của TV3
 
 | File | Hành động |
 |---|---|
@@ -360,7 +349,7 @@ Toàn bộ log chạy thật: [`docs/demo_log.txt`](demo_log.txt). Kịch bản 
 | `tools/demo_tv3.py` | tạo mới |
 | `finance_receiver/receiver.py` | sửa (thêm `out_path` tuỳ chọn + `summary()`) |
 | `output/finance_received.jsonl`, `output/invalid_channel.jsonl` | tạo mới (bằng chứng) |
-| `docs/TV3_FILTER_VALIDATOR.md`, `docs/demo_log.txt`, `docs/TV3_DEMO_SCRIPT.md`, `docs/images/*.png` | tạo mới (báo cáo) |
+| `docs/TV3_FILTER_VALIDATOR.md`, `docs/TV3_DEMO_SCRIPT.md`, `docs/images/terminal_*.png` | tạo mới (báo cáo) |
 
 Không thay đổi: `contracts/`, `adapter/normalizer/`, `adapter/enricher/`, `adapter/pipeline.py`,
 `main.py`, `data/pricing.json`, `requirements.txt`, và toàn bộ file test có sẵn của nhóm.
