@@ -456,3 +456,59 @@ def test_finance_receiver_prints_when_verbose(capsys):
     captured = capsys.readouterr()
     assert "[Finance] nhận:" in captured.out
     assert "SV001" in captured.out
+
+
+def test_demo_script_runs_end_to_end(tmp_path, monkeypatch, capsys):
+    """G7: script demo chạy được và ghi ra đủ 2 file bằng chứng."""
+    import tools.demo_tv3 as demo
+
+    monkeypatch.setattr(demo, "OUTPUT", tmp_path)
+    demo.main()
+
+    out = capsys.readouterr()
+    assert "TONG KET" in out.out
+
+    finance_lines = (tmp_path / demo.FINANCE_NAME).read_text(encoding="utf-8").strip().splitlines()
+    invalid_lines = (tmp_path / demo.INVALID_NAME).read_text(encoding="utf-8").strip().splitlines()
+
+    assert len(finance_lines) == 4
+    assert len(invalid_lines) == 10
+    for line in finance_lines + invalid_lines:
+        json.loads(line)  # mỗi dòng phải là JSON hợp lệ
+
+
+def test_demo_script_output_files_are_valid_jsonl(tmp_path, monkeypatch):
+    """G7: file kết quả của demo là JSONL hợp lệ, đúng cấu trúc từng dòng."""
+    import tools.demo_tv3 as demo
+
+    monkeypatch.setattr(demo, "OUTPUT", tmp_path)
+    demo.main()
+
+    for payload in (json.loads(line)
+                    for line in (tmp_path / demo.FINANCE_NAME)
+                    .read_text(encoding="utf-8").strip().splitlines()):
+        assert set(payload) == {
+            "messageId", "studentId", "courseId", "credits", "semester",
+            "unitPrice", "tuitionAmount", "currency",
+        }
+
+    for record in (json.loads(line)
+                   for line in (tmp_path / demo.INVALID_NAME)
+                   .read_text(encoding="utf-8").strip().splitlines()):
+        assert set(record) == {"source", "stage", "errorType", "error", "raw"}
+        assert record["stage"] in ("normalize", "validate", "enrich")
+        assert record["errorType"] in ("ParseError", "ValidationError", "EnrichmentError")
+
+
+def test_demo_script_output_files_are_not_gitignored():
+    """G7: file bằng chứng phải được commit được (không bị .gitignore chặn)."""
+    subprocess = pytest.importorskip("subprocess")
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    for name in ("output/finance_received.jsonl", "output/invalid_channel.jsonl"):
+        result = subprocess.run(
+            ["git", "check-ignore", "-q", name],
+            cwd=root, capture_output=True,
+        )
+        assert result.returncode != 0, f"{name} đang bị .gitignore chặn"
