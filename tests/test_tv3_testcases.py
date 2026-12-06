@@ -6,9 +6,10 @@ Bám sát 4 nhóm test case trong đề bài (Chủ đề 11, Thành viên 3):
     G2. Thiếu trường bắt buộc
     G3. Tra cứu bổ sung thất bại
     G4. Định dạng sai
-Thêm 2 nhóm cho phần Content Filter và phần tích hợp:
+Thêm 3 nhóm cho phần Content Filter, Finance receiver và phần tích hợp:
     G5. Content Filter loại bỏ trường không cần thiết
     G6. Tích hợp end-to-end (toàn bộ ca mẫu trong manifest.json)
+    G7. Finance receiver giả lập (nhận, lưu file JSONL, tổng kết)
 
 Quy tắc:
     - Test độc lập nhau, chạy được một mình, không cần mạng hay server.
@@ -389,3 +390,69 @@ def test_invalid_channel_records_context():
     assert record["errorType"] == "EnrichmentError"
     assert record["error"]
     assert record["raw"] == raw
+
+
+# =========================================================================
+# G7. Finance receiver giả lập
+# =========================================================================
+
+def test_finance_receiver_collects_messages():
+    """G7: Finance receiver nhận và lưu lại thông điệp đầu ra."""
+    from finance_receiver.receiver import FinanceReceiver
+
+    receiver = FinanceReceiver(verbose=False)
+    out = process(read("academic.json"), None, PriceRepository())
+    receiver.receive(out)
+
+    assert len(receiver.received) == 1
+    assert receiver.received[0]["studentId"] == "SV001"
+    assert receiver.received[0]["tuitionAmount"] == 1350000
+
+
+def test_finance_receiver_writes_jsonl_file(tmp_path):
+    """G7: Finance receiver ghi ra file JSONL để làm bằng chứng cho báo cáo."""
+    from finance_receiver.receiver import FinanceReceiver
+
+    out_file = tmp_path / "finance_received.jsonl"
+    receiver = FinanceReceiver(verbose=False, out_path=out_file)
+
+    for file in ("academic.json", "registrar.xml", "portal.csv"):
+        receiver.receive(process(read(file), None, PriceRepository()))
+
+    lines = out_file.read_text(encoding="utf-8").strip().splitlines()
+    assert len(lines) == 3
+
+    payloads = [json.loads(line) for line in lines]
+    assert [p["studentId"] for p in payloads] == ["SV001", "SV002", "SV003"]
+    for payload in payloads:
+        assert set(payload) == {
+            "messageId", "studentId", "courseId", "credits", "semester",
+            "unitPrice", "tuitionAmount", "currency",
+        }
+
+
+def test_finance_receiver_summary():
+    """G7: summary() cho biết số tin đã nhận và tổng học phí."""
+    from finance_receiver.receiver import FinanceReceiver
+
+    receiver = FinanceReceiver(verbose=False)
+    for file in ("academic.json", "registrar.xml", "portal.csv"):
+        receiver.receive(process(read(file), None, PriceRepository()))
+
+    summary = receiver.summary()
+    assert summary["count"] == 3
+    assert summary["totalTuition"] == Decimal("1350000") + Decimal("1800000") + Decimal("960000")
+    assert len(summary["messageIds"]) == 3
+    assert len(set(summary["messageIds"])) == 3
+
+
+def test_finance_receiver_prints_when_verbose(capsys):
+    """G7: chế độ verbose (mặc định) vẫn in ra console như trước."""
+    from finance_receiver.receiver import FinanceReceiver
+
+    receiver = FinanceReceiver()
+    receiver.receive(process(read("academic.json"), None, PriceRepository()))
+
+    captured = capsys.readouterr()
+    assert "[Finance] nhận:" in captured.out
+    assert "SV001" in captured.out
